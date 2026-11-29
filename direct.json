@@ -1,0 +1,180 @@
+{
+ "label": "direct",
+ "dry_run": false,
+ "warmup_s": 1.583308200002648,
+ "settings": {
+  "ollama_model": "qwen3:4b-instruct-2507-q4_K_M",
+  "ollama_think": false,
+  "ollama_num_ctx": 4096,
+  "ollama_num_predict": 0,
+  "ollama_num_thread": 0,
+  "max_history_messages": 20,
+  "history_trim_block": 6,
+  "max_history_chars": 6000,
+  "agent_warmup": true,
+  "agent_direct_tool_answer": true,
+  "agent_max_iterations": 5
+ },
+ "rows": [
+  {
+   "kind": "direct",
+   "prompt": "Who is Cristiano Ronaldo?",
+   "llm_calls": 1,
+   "tool_runs": 0,
+   "model_s": 12.277241899981163,
+   "tool_s": 0.0,
+   "overhead_s": 0.029447600012645125,
+   "total_s": 12.306689499993809,
+   "wall_s": 12.308183000073768,
+   "prompt_tokens": 640,
+   "output_tokens": 64,
+   "load_s": 0.0104911,
+   "done_reasons": [
+    "stop"
+   ],
+   "thinking_chars": 0,
+   "reply_chars": 284,
+   "reasoning_chars": 0
+  },
+  {
+   "kind": "direct (long answer)",
+   "prompt": "Explain what an AI agent is",
+   "llm_calls": 1,
+   "tool_runs": 0,
+   "model_s": 11.552633800078183,
+   "tool_s": 0.0,
+   "overhead_s": 0.022505799890495837,
+   "total_s": 11.57513959996868,
+   "wall_s": 11.576235100044869,
+   "prompt_tokens": 642,
+   "output_tokens": 63,
+   "load_s": 0.0146102,
+   "done_reasons": [
+    "stop"
+   ],
+   "thinking_chars": 0,
+   "reply_chars": 335,
+   "reasoning_chars": 0
+  },
+  {
+   "kind": "calculator",
+   "prompt": "Calculate 15% of 8500",
+   "llm_calls": 1,
+   "tool_runs": 1,
+   "model_s": 4.970372500014491,
+   "tool_s": 0.00021550001110881567,
+   "overhead_s": 0.05226759996730834,
+   "total_s": 5.0228555999929085,
+   "wall_s": 5.024397899978794,
+   "prompt_tokens": 646,
+   "output_tokens": 27,
+   "load_s": 0.0106105,
+   "done_reasons": [
+    "stop"
+   ],
+   "thinking_chars": 0,
+   "reply_chars": 17,
+   "reasoning_chars": 0
+  },
+  {
+   "kind": "calculator",
+   "prompt": "What is 1250 + 3750?",
+   "llm_calls": 1,
+   "tool_runs": 1,
+   "model_s": 7.240997100016102,
+   "tool_s": 0.00015310000162571669,
+   "overhead_s": 0.02525549998972565,
+   "total_s": 7.266405700007454,
+   "wall_s": 7.267366399988532,
+   "prompt_tokens": 649,
+   "output_tokens": 40,
+   "load_s": 0.009898,
+   "done_reasons": [
+    "stop"
+   ],
+   "thinking_chars": 0,
+   "reply_chars": 18,
+   "reasoning_chars": 0
+  },
+  {
+   "kind": "multi-step",
+   "prompt": "Calculate 20% of 5000 and add 750",
+   "llm_calls": 1,
+   "tool_runs": 1,
+   "model_s": 6.147657399997115,
+   "tool_s": 0.0001797000877559185,
+   "overhead_s": 0.012244999874383211,
+   "total_s": 6.160082099959254,
+   "wall_s": 6.1608111000387,
+   "prompt_tokens": 652,
+   "output_tokens": 32,
+   "load_s": 0.0119952,
+   "done_reasons": [
+    "stop"
+   ],
+   "thinking_chars": 0,
+   "reply_chars": 23,
+   "reasoning_chars": 0
+  },
+  {
+   "kind": "follow-up",
+   "prompt": "Who is Cristiano Ronaldo?",
+   "llm_calls": 1,
+   "tool_runs": 0,
+   "model_s": 10.57713730004616,
+   "tool_s": 0.0,
+   "overhead_s": 0.050858099944889545,
+   "total_s": 10.62799539999105,
+   "wall_s": 10.629595499951392,
+   "prompt_tokens": 640,
+   "output_tokens": 65,
+   "load_s": 0.0153303,
+   "done_reasons": [
+    "stop"
+   ],
+   "thinking_chars": 0,
+   "reply_chars": 282,
+   "reasoning_chars": 0
+  },
+  {
+   "kind": "follow-up",
+   "prompt": "Which team does he currently play for?",
+   "llm_calls": 1,
+   "tool_runs": 0,
+   "model_s": 8.992003199993633,
+   "tool_s": 0.0,
+   "overhead_s": 0.009799499996006489,
+   "total_s": 9.00180269998964,
+   "wall_s": 9.002877100021578,
+   "prompt_tokens": 722,
+   "output_tokens": 39,
+   "load_s": 0.0099138,
+   "done_reasons": [
+    "stop"
+   ],
+   "thinking_chars": 0,
+   "reply_chars": 145,
+   "reasoning_chars": 0
+  },
+  {
+   "kind": "follow-up",
+   "prompt": "What was my previous question?",
+   "llm_calls": 1,
+   "tool_runs": 0,
+   "model_s": 3.160582800046541,
+   "tool_s": 0.0,
+   "overhead_s": 0.024316899944096804,
+   "total_s": 3.1848996999906376,
+   "wall_s": 3.1871097999392077,
+   "prompt_tokens": 776,
+   "output_tokens": 14,
+   "load_s": 0.0121811,
+   "done_reasons": [
+    "stop"
+   ],
+   "thinking_chars": 0,
+   "reply_chars": 67,
+   "reasoning_chars": 0
+  }
+ ]
+}
