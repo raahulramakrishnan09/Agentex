@@ -13,19 +13,21 @@ Rules:
 - Use the earlier messages of this conversation to understand references such as "he", "she", "it", "they" and "that".
 - You cannot browse the internet and your knowledge has a cutoff date. For questions about current or recent facts (a current team, price, office holder, news), state what you know in one sentence and add one short note that it may be out of date. Do not deliberate about it.
 - If you do not know something, say so briefly instead of guessing.
-- You cannot perform actions such as saving notes or setting reminders yet; if asked, say these features are coming soon."""
+- You can only act through your tools. For anything you have no tool for (for example saving personal notes, weather or file summaries), say that feature is not available yet."""
 
 TOOL_RULES = """
 Tools:
 - Answer general knowledge, explanations and questions about the conversation itself directly, without any tool.
 - When you call a tool, write nothing else in that message.
 - After a tool returns, state the result in one clear sentence using the tool's exact value. If the tool returns an error, briefly explain the problem to the user or retry once with a corrected input."""
+
 # Written for thinking-capable Qwen3 builds. On the instruct build it made the model skip the calculator
 # (tool_probe.py: 0/6 tool calls with this rule, 6/6 without), so it is only added when needed.
 ANSWER_ONLY_RULE = (
     '- Reply with the final answer only. Never write out your reasoning, thoughts, drafts or self-corrections, '
     'and never start with phrases like "Okay, the user..." or "Let me think".'
 )
+
 NO_THINK_LINE = "/no_think"
 
 LIMIT_MESSAGE = (

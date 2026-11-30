@@ -85,21 +85,21 @@ def build_agent_graph(llm: Any, registry: ToolRegistry, cfg: Settings, collector
         results: list[ToolMessage] = []
         for index, call in enumerate(last.tool_calls):
             if index >= cfg.agent_max_tool_calls_per_turn:
-                ok, content = False, TOO_MANY_CALLS
+                ok, content, pending_id = False, TOO_MANY_CALLS, None
             else:
                 started = time.perf_counter()
                 result = registry.execute(call["name"], call.get("args"))
                 if metrics is not None:
                     metrics.tool_seconds += time.perf_counter() - started
                     metrics.tool_runs += 1
-                ok, content = result.ok, result.content
+                ok, content, pending_id = result.ok, result.content, result.pending_action_id
                 logger.info("Tool '%s' -> %s", call["name"], "ok" if ok else "error")
             results.append(
                 ToolMessage(
                     content=content,
                     tool_call_id=call["id"],
                     name=call["name"],
-                    additional_kwargs={"tool_ok": ok},
+                    additional_kwargs={"tool_ok": ok, "pending_action_id": pending_id},
                 )
             )
         return {"messages": results}

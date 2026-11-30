@@ -19,6 +19,15 @@ class ToolInputError(ValueError):
     """Bad input to a tool. The message is written for the user/model and is safe to show."""
 
 
+class ConfirmationRequired(Exception):
+    """Raised by a destructive tool: nothing was changed; a human must confirm in the app first."""
+
+    def __init__(self, action_id: int, message: str) -> None:
+        super().__init__(message)
+        self.action_id = action_id
+        self.message = message
+
+
 @dataclass(frozen=True)
 class ToolSpec:
     """Everything needed to expose one tool."""
@@ -35,6 +44,7 @@ class ToolSpec:
 class ToolResult:
     ok: bool
     content: str
+    pending_action_id: int | None = None   # set when a human must confirm before anything happens
 
 
 _JSON_TYPES: dict[str, tuple[type, ...]] = {
@@ -91,6 +101,9 @@ class ToolRegistry:
         try:
             clean_args = self._validate_args(spec, args)
             return ToolResult(True, str(spec.func(**clean_args)))
+        except ConfirmationRequired as pending:
+            logger.info("Tool '%s' is waiting for confirmation (action #%d)", name, pending.action_id)
+            return ToolResult(True, pending.message, pending_action_id=pending.action_id)
         except ToolInputError as exc:
             logger.info("Tool '%s' rejected its input: %s", name, exc)
             return ToolResult(False, f"Error: {exc}")

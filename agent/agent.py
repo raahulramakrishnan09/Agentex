@@ -25,6 +25,7 @@ from llm.ollama_client import (
 )
 from memory.conversation_memory import ConversationMemory, Message
 from tools import ToolRegistry, default_registry
+from utils.context import current_conversation
 from utils.logger import get_logger
 from utils.metrics import ModelCall, RunCollector, RunMetrics
 
@@ -41,9 +42,10 @@ class AgentError(Exception):
 class AgentEvent:
     """Progress notification for the UI. Never contains reasoning or prompts."""
 
-    kind: str     # "tool_call" | "tool_result" | "tool_error"
+    kind: str     # "tool_call" | "tool_result" | "tool_error" | "confirmation"
     name: str
     detail: str
+    action_id: int | None = None   # for "confirmation": the pending action awaiting a human decision
 
 
 def _to_langchain(messages: list[Message], cfg: Settings = settings) -> list[BaseMessage]:
@@ -150,6 +152,7 @@ class Assistant:
 
         logger.info("Conversation %s: user message (%d chars, agent=%s)", conversation_id, len(text), use_agent)
         metrics = self._collector.begin()
+        current_conversation.set(conversation_id)  # tools that need the conversation read it from here
         try:
             source = self._run_agent(prompt, on_event) if use_agent else stream_chat(self._llm, prompt, self._cfg)
             parts: list[str] = []
@@ -167,6 +170,7 @@ class Assistant:
             metrics.total_seconds = time.perf_counter() - started
         finally:
             self._collector.end()
+            current_conversation.set(None)
         logger.info("Conversation %s: reply saved (%d chars) | %s", conversation_id, len(reply), metrics.summary())
         if on_metrics is not None:
             on_metrics(metrics)
@@ -257,5 +261,9 @@ class Assistant:
                 elif message.content:
                     yield message.content
             elif kind == "tool" and on_event:
-                ok = (getattr(message, "additional_kwargs", None) or {}).get("tool_ok", True)
-                on_event(AgentEvent("tool_result" if ok else "tool_error", message.name or "tool", message.content))
+                extra = getattr(message, "additional_kwargs", None) or {}
+                if extra.get("pending_action_id"):
+                    on_event(AgentEvent("confirmation", message.name or "tool", message.content, extra["pending_action_id"]))
+                else:
+                    ok = extra.get("tool_ok", True)
+                    on_event(AgentEvent("tool_result" if ok else "tool_error", message.name or "tool", message.content))

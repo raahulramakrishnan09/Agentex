@@ -1,8 +1,10 @@
 """Shared test doubles (no Ollama, no SQLite, no LangGraph needed to import)."""
 from dataclasses import dataclass, replace
+
 from langchain_core.messages import AIMessage
+
+from config import load_settings as _real_load_settings
 from memory.conversation_memory import Message
-from config import load_settings as _real_load_settings   # (put this import above the Message import, after line 5)
 
 ENV_VARS = (
     "OLLAMA_BASE_URL", "OLLAMA_MODEL", "OLLAMA_THINK", "OLLAMA_TEMPERATURE", "OLLAMA_NUM_CTX",
@@ -29,6 +31,7 @@ def default_settings(monkeypatch):
     for name in ENV_VARS:
         monkeypatch.delenv(name, raising=False)
     return _real_load_settings()
+
 
 def text_reply(text: str) -> AIMessage:
     return AIMessage(content=text)
@@ -95,3 +98,12 @@ class FakeMemory:
 def ask(assistant, text, cid=1, events=None):
     callback = events.append if events is not None else None
     return "".join(assistant.respond_stream(cid, text, on_event=callback)).strip()
+
+
+def make_engine(tmp_path):
+    """A fresh SQLite database with the full schema."""
+    from database.db import create_db_engine, init_db
+
+    engine = create_db_engine(tmp_path / "phase3.db")
+    init_db(engine)
+    return engine
