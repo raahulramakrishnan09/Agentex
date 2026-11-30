@@ -4,7 +4,7 @@ A local-first personal AI assistant built with Python, Streamlit, Ollama, LangCh
 
 Designed and optimized for a **CPU-only Windows machine with 16 GB RAM**. Agentex runs locally without paid API services or external AI API keys.
 
-**Current status: Phase 3 – Performance Optimization completed.**
+**Current status: Phase 3 – Task and Reminder Management implemented; local verification pending.**
 
 ## Project Overview
 
@@ -13,9 +13,7 @@ Agentex is being developed in phases, with each phase extending the capabilities
 | Phase | Description | Status |
 |---|---|---|
 | Phase 1 | Basic AI chat, conversation management, and SQLite persistence | Completed |
-| Phase 2 | LangGraph agent workflow and calculator tool integration | Completed |
-| Phase 3 | CPU inference optimization, performance metrics, benchmarking, and faster tool execution | Completed |
-| Future | Tasks, reminders, notes, and additional assistant tools | Planned |
+| Phase 2 | LangGraph agent workflow and calculator tool integration | Completed | CPU inference optimization, performance metrics, benchmarking, and faster tool execution | Completed | Future | Tasks, reminders, notes, and additional assistant tools | Planned |
 
 ## 1. Features
 
@@ -46,9 +44,6 @@ Agentex is being developed in phases, with each phase extending the capabilities
 - Iteration limits and recursion protection.
 - Tool execution progress displayed in Streamlit.
 - Persistent user messages and final assistant responses.
-
-### Phase 3 – Performance Optimization
-
 - Identified hidden reasoning generation as the main CPU inference bottleneck.
 - Tested a non-thinking Qwen3 instruct model.
 - Optimized model prompts for reliable calculator tool selection.
@@ -62,6 +57,23 @@ Agentex is being developed in phases, with each phase extending the capabilities
 - Added benchmarking and model diagnostic scripts.
 
 No existing features from Phases 1 and 2 were removed.
+
+### Phase 3 – Task and Reminder Management
+
+- Manage tasks and reminders through natural-language chat or dedicated **Tasks** and **Reminders** screens.
+- Create tasks with optional due dates.
+- List and filter tasks by status and due date (today, tomorrow, this week, and overdue).
+- Complete, update, and delete tasks.
+- Create reminders with a required date and time.
+- List reminders with due and overdue items shown before upcoming items.
+- Complete, update, and delete reminders.
+- Resolve tasks and reminders by item number or part of the title; ambiguous matches are returned for clarification.
+- Persist tasks, reminders, and pending deletion actions in the existing SQLite database.
+- Require an explicit human confirmation in the chat before a chat-requested deletion is executed.
+- Show due and overdue reminders in a banner when the app loads or reruns.
+
+Task and reminder tools use the agent's full tool-result feedback loop. The optional direct calculator-answer path does not bypass the model's handling of task or reminder results.
+
 
 ## 2. Technology Stack
 
@@ -116,6 +128,12 @@ Agentex/
 │
 ├── tests/
 │   ├── unit/
+│   │   ├── test_date_parser.py
+│   │   ├── test_task_store.py
+│   │   ├── test_reminder_store.py
+│   │   ├── test_pending_actions.py
+│   │   ├── test_task_reminder_tools.py
+│   │   └── test_agent_tasks.py
 │   └── integration/
 │
 ├── data/
@@ -272,7 +290,33 @@ The calculator uses a dedicated expression parser rather than Python `eval()`.
 
 Tool errors are returned to the model for explanation or recovery. Iteration limits and repeated-tool-call protection prevent unnecessary execution loops.
 
-## 6. Phase 3 – Performance Optimization
+### Phase 3 – Task and reminder workflow
+
+```text
+User message
+    |
+    v
+  Agent
+    |
+    v
+Select task/reminder tool
+    |
+    v
+Validate arguments and date/time
+    |
+    v
+SQLite store
+    |
+    v
+Return tool result to agent
+    |
+    v
+Final response
+```
+
+For chat-based deletion, the delete tool creates a pending action rather than deleting immediately. The app displays **Confirm** and **Cancel** controls; only the user's Confirm action executes the deletion. A model response saying it has confirmed is not sufficient.
+
+## 6. Performance Optimization
 
 ### 6.1 Performance investigation
 
@@ -396,7 +440,108 @@ The benchmark reports:
 - Server-side Ollama options such as Flash Attention and parallelism were not tested.
 - The original Qwen3 thinking build remains supported, but its hidden reasoning generation time cannot be eliminated through response filtering.
 
-## 7. Testing and Validation
+## 7. Phase 3 – Task and Reminder Management
+
+### 7.1 Using tasks and reminders
+
+Start the app:
+
+```bat
+streamlit run app.py
+```
+
+Use the **View** switch at the top of the sidebar to open **Chat**, **Tasks**, or **Reminders**.
+
+Example chat requests:
+
+```text
+Add a task to buy milk tomorrow
+What tasks do I have?
+I bought the milk, mark it done
+Remind me to call mum tomorrow at 5pm
+Delete the milk task
+```
+
+For a chat-requested deletion, use the **Confirm** or **Cancel** control shown under the chat. Deletion is not performed until Confirm is clicked.
+
+### 7.2 Supported date and time expressions
+
+Dates and times are parsed locally by `utils/date_parser.py` using the Python standard library.
+
+| Expression | Meaning |
+|---|---|
+| `2026-12-05`, `2026-12-05 14:30` | Exact date or date and time |
+| `tomorrow`, `day after tomorrow`, `friday`, `next monday` | Relative day; a weekday means the next occurrence after today |
+| `december 5`, `5 dec`, `5th of december`, `december 5 2027` | Calendar date; a past date without a year is interpreted as next year |
+| `in 30 minutes`, `in 2 hours`, `in 3 days`, `in 2 weeks` | Relative to the current local time |
+| `5pm`, `5:30pm`, `17:30`, `noon`, `midnight` | Time of day; a time alone means its next occurrence |
+| `tomorrow at 5pm`, `5pm tomorrow` | Date and time combination |
+
+Ambiguous or invalid inputs are rejected with guidance. For example, use `5pm` or `17:30` rather than `5` or `5:30`; use an unambiguous date such as `2026-12-05` rather than `12/05/2026`. Tasks may have a date without a time; reminders require both a date and a time and cannot be set in the past.
+
+### 7.3 Reminder behaviour and limitations
+
+- Reminders are stored in SQLite; they are **not** run by a background scheduler.
+- No alert appears while Agentex is closed.
+- When the app page loads or reruns, a banner lists due and overdue reminders, including reminders whose scheduled time passed while the app was closed.
+- An open but idle Streamlit page does not refresh itself. Reload the page or interact with it to check for newly due reminders.
+- Dates and times use local time. Time zones and recurring reminders are not supported.
+
+### 7.4 Tool safety and behaviour
+
+- Task and reminder tools return their results to the model for the final response (`direct_answer=False`).
+- Chat-based deletion creates a pending action. Only the user's explicit Confirm click performs the deletion; Cancel leaves the item in place.
+- Repeated identical `create_task` calls are protected by the existing repeat guard.
+- Tasks and reminders can be referenced by number or part of the title. If multiple items match, the assistant asks the user to identify the intended item.
+- Only the user's message and the final assistant response are stored as the conversation exchange. The outcome of a Confirm or Cancel action is added to the conversation.
+
+### 7.5 Phase 3 files
+
+New files include:
+
+```text
+utils/date_parser.py
+utils/context.py
+database/store_utils.py
+database/task_store.py
+database/reminder_store.py
+database/pending_store.py
+tools/_common.py
+tools/pending.py
+tools/task_tools.py
+tools/reminder_tools.py
+tools/services.py
+scripts/tool_probe_tasks.py
+tests/unit/test_date_parser.py
+tests/unit/test_task_store.py
+tests/unit/test_reminder_store.py
+tests/unit/test_pending_actions.py
+tests/unit/test_task_reminder_tools.py
+tests/unit/test_agent_tasks.py
+tests/integration/test_tasks_live.py
+```
+
+The phase also modifies `database/schema.sql`, `tools/registry.py`, `agent/graph.py`, `agent/agent.py`, `agent/prompts.py`, `app.py`, and `tests/unit/helpers.py`. The database creates the new tables if they are missing; existing data is intended to remain untouched.
+
+### 7.6 Phase 3 verification status
+
+During development, **263 unit tests passed**. The UI logic was smoke-tested using a mock Streamlit interface with a real SQLite database. The SQLAlchemy layer and LangGraph were stand-ins in some tests.
+
+The following checks still need to be run in the user's local environment:
+
+```bat
+pytest -v
+python scripts/tool_probe_tasks.py
+pytest -m integration -v
+python scripts/benchmark.py --label phase4 --out phase4.json
+streamlit run app.py
+```
+
+The task/reminder live integration suite contains 8 tests. The real SQLAlchemy, LangGraph, and Streamlit stack, real UI rendering, and the local model's tool selection were **not yet verified** in the phase notes. Run the tool probe to check whether the configured model reliably selects among the 11 registered tools (calculator, task, and reminder tools).
+
+Potential performance risk: the additional tool descriptions increase the estimated fixed prompt from about 555 to about 1,620 tokens. Compare benchmark input-token counts and latency. The 4096-token context leaves less room for long conversations; increasing `OLLAMA_NUM_CTX` may use more RAM and has not been tested.
+
+## 8. Testing and Validation
 
 ### Unit tests
 
@@ -422,7 +567,7 @@ python scripts/tool_probe.py
 python scripts/benchmark.py --label run1 --out run1.json
 ```
 
-### Phase 3 validation results
+### validation results
 
 | Test category | Result |
 |---|---|
@@ -430,9 +575,19 @@ python scripts/benchmark.py --label run1 --out run1.json
 | Integration tests | 10 passed |
 | Total | 190 passed |
 
-The integration tests validate the application against the real local model stack.
+The Phase 3 integration tests validate the application against the real local model stack.
 
-## 8. Logging and Monitoring
+### Phase 3 validation results
+
+| Test category | Result |
+|---|---|
+| Unit tests during development | 263 passed |
+| Task/reminder live integration tests | 8 available; not yet run locally |
+| Real UI and real model tool selection | Pending local verification |
+
+The Phase 3 unit-test count is the result reported by the phase development notes; it should not be added to the Phase 3 test count as a combined total.
+
+## 9. Logging and Monitoring
 
 Agentex uses centralized logging.
 
@@ -453,14 +608,14 @@ Performance metrics include:
 
 The performance metrics are displayed in the Streamlit sidebar and recorded in the application log.
 
-## 9. Troubleshooting
+## 10. Troubleshooting
 
 | Problem | Suggested action |
 |---|---|
 | Ollama connection refused | Start Ollama and verify `OLLAMA_BASE_URL` |
 | Model not found | Run `ollama pull <model-name>` |
 | Replies take several minutes | Check whether the configured model generates hidden reasoning |
-| Calculator not used | Run `python scripts/tool_probe.py` |
+| Calculator not used | Run `python scripts/tool_probe.py` |\n| Task/reminder tools are not selected correctly | Run `python scripts/tool_probe_tasks.py` and inspect the misses |\n| Reminder date/time is rejected | Use an unambiguous date and a time with am/pm or 24-hour notation, such as `5pm` or `17:30` |\n| Chat deletion does not happen | Click **Confirm** under the chat; Cancel or ignoring the prompt does not delete the item |\n| Due reminders are not visible | Reload the page or interact with the app to trigger a rerun |
 | Repeated tool-call warning | Rephrase the request |
 | Answer is cut short | Increase `OLLAMA_NUM_PREDICT` or set it to 0 |
 | Integration test times out | Check `ollama ps`, close other applications using Ollama, and verify the request timeout |
@@ -473,7 +628,7 @@ For reasoning diagnostics:
 python scripts/diagnose_ollama.py
 ```
 
-## 10. Dependency Management
+## 11. Dependency Management
 
 Install dependencies:
 
@@ -489,14 +644,12 @@ pip freeze > requirements.lock.txt
 
 The lock file records the installed package versions for reproducibility.
 
-## 11. Future Development
+## 12. Future Development
 
 The next development stages can extend Agentex with additional capabilities.
 
-Planned features:
+Task and reminder management is now included in Phase 3. Future planned features:
 
-- Task management.
-- Reminders and notifications.
 - Notes and personal information storage.
 - Additional registered tools.
 - Further memory and context improvements.
@@ -504,7 +657,7 @@ Planned features:
 
 New tools should integrate through the existing tool registry and preserve the agent's validated execution workflow.
 
-## 12. Project Goal
+## 13. Project Goal
 
 The long-term goal of Agentex is to develop a capable personal AI assistant that operates locally, protects user data, minimizes external dependencies, and performs useful tasks through a modular agent architecture.
 
