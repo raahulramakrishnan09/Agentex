@@ -12,9 +12,10 @@ from tools.registry import ToolInputError, ToolSpec
 from utils.date_parser import ensure_future, format_iso, parse_when
 
 REMINDER_HINT = (
-    "reminders: use create_reminder, list_reminders, complete_reminder, update_reminder and delete_reminder. A reminder "
-    "needs a message and a date AND time, passed exactly as the user said them ('tomorrow at 5pm', 'in 2 hours'). If "
-    "the time is missing or unclear, ask the user instead of guessing. Deleting needs the user to confirm in the app."
+    "reminders: create_reminder, list_reminders, complete_reminder, update_reminder, delete_reminder. You cannot see the "
+    "user's reminders yourself: never state or guess them, call list_reminders. When the user names a reminder, even "
+    "with only a few words ('the mum reminder'), call the tool at once with those words. Pass the date and time as the "
+    "user said them ('tomorrow at 5pm', 'in 2 hours'); ask for the time only if the user gave none."
 )
 
 
@@ -86,11 +87,11 @@ def build_reminder_tools(reminders: ReminderStore, pending: PendingActions, cloc
             ["message", "when"]), create_reminder, usage_hint=REMINDER_HINT),
         ToolSpec("list_reminders", "List pending reminders (due/overdue first, then upcoming).", object_schema(
             {"status": "pending, completed or all"}, []), list_reminders),
-        ToolSpec("complete_reminder", "Mark a reminder as done.", object_schema(
+        ToolSpec("complete_reminder", "Mark a reminder as done or clear it.", object_schema(
             {"reminder": "Reminder number or part of its message"}, ["reminder"]), complete_reminder),
         ToolSpec("update_reminder", "Change a reminder's message or time.", object_schema(
             {"reminder": "Reminder number or part of its message", "message": "New message", "when": "New date and time"},
             ["reminder"]), update_reminder),
-        ToolSpec("delete_reminder", "Delete a reminder. The user must confirm in the app before anything is deleted.", object_schema(
+        ToolSpec("delete_reminder", "Delete a reminder.", object_schema(
             {"reminder": "Reminder number or part of its message"}, ["reminder"]), delete_reminder),
     ]

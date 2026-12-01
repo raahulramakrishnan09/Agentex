@@ -86,3 +86,30 @@ def test_general_questions_use_no_tool(env, question):
 def test_the_calculator_still_works_with_eleven_tools(env):
     reply, events = say(env, "Calculate 15% of 8500")
     assert "calculator" in tools_used(events) and "1275" in reply.replace(",", "")
+
+
+
+def _tomorrow_at(hour: int) -> str:
+    return (datetime.now() + timedelta(days=1)).strftime("%Y-%m-%d") + f"T{hour:02d}:00"
+
+
+def test_moving_a_reminder(env):
+    reminder = env["svc"].reminders.add("Call mum", _tomorrow_at(17))
+    say(env, "Move my mum reminder to 6pm tomorrow")          # may look the reminder up first, then change it
+    assert env["svc"].reminders.get(reminder.id).remind_at == _tomorrow_at(18)
+
+
+def test_clearing_a_reminder(env):
+    reminder = env["svc"].reminders.add("Call mum", _tomorrow_at(17))
+    say(env, "I called mum, clear that reminder")
+    assert env["svc"].reminders.get(reminder.id).status == "completed"
+
+
+def test_deleting_a_reminder_needs_the_human_to_confirm(env):
+    reminder = env["svc"].reminders.add("Call mum", _tomorrow_at(17))
+    _, events = say(env, "Delete my reminder about mum")
+    confirmations = [e for e in events if e.kind == "confirmation"]
+    assert len(confirmations) == 1
+    assert env["svc"].reminders.get(reminder.id).message == "Call mum"     # nothing deleted by the model
+    env["svc"].pending.resolve(confirmations[0].action_id, True)
+    assert env["svc"].reminders.list("all") == []

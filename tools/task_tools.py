@@ -15,9 +15,10 @@ STATUSES = ("pending", "completed", "all")
 _CLEAR = {"none", "no", "remove", "clear"}
 
 TASK_HINT = (
-    "tasks: for to-do items use create_task, list_tasks, complete_task, update_task and delete_task. Pass due dates "
-    "exactly as the user said them ('tomorrow', 'next monday', '2026-12-05'). Refer to a task by its number or part of "
-    "its title; do not call list_tasks first just to look up a task. Deleting needs the user to confirm in the app."
+     "tasks: create_task, list_tasks, complete_task, update_task, delete_task. You cannot see the user's tasks yourself: "
+     "never state or guess what they contain, call list_tasks. When the user names a task, even with only a few words "
+     "('the milk task'), call the tool at once with those words; do not ask for more details first, because the tool "
+    "reports when nothing matches or several match. Pass due dates as the user said them ('tomorrow', 'next monday')."
 )
 
 
@@ -91,11 +92,11 @@ def build_task_tools(tasks: TaskStore, pending: PendingActions, clock: Callable[
             ["title"]), create_task, usage_hint=TASK_HINT),
         ToolSpec("list_tasks", "List tasks (pending by default), optionally filtered by due date.", object_schema(
             {"status": "pending, completed or all", "due": "Optional filter: today, tomorrow, this week, overdue, or a date"}, []), list_tasks),
-        ToolSpec("complete_task", "Mark a task as done.", object_schema(
+        ToolSpec("complete_task", "Mark a task as done (or clear it).", object_schema(
             {"task": "Task number or part of its title"}, ["task"]), complete_task),
         ToolSpec("update_task", "Change a task's title, description or due date ('none' removes the due date).", object_schema(
             {"task": "Task number or part of its title", "title": "New title", "description": "New description", "due": "New due date, or 'none'"},
             ["task"]), update_task),
-        ToolSpec("delete_task", "Delete a task. The user must confirm in the app before anything is deleted.", object_schema(
+        ToolSpec("delete_task", "Delete a task.", object_schema(
             {"task": "Task number or part of its title"}, ["task"]), delete_task),
     ]
