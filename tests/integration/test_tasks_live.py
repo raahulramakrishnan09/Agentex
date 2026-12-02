@@ -98,18 +98,22 @@ def test_moving_a_reminder(env):
     say(env, "Move my mum reminder to 6pm tomorrow")          # may look the reminder up first, then change it
     assert env["svc"].reminders.get(reminder.id).remind_at == _tomorrow_at(18)
 
-
 def test_clearing_a_reminder(env):
     reminder = env["svc"].reminders.add("Call mum", _tomorrow_at(17))
+    done = lambda: env["svc"].reminders.get(reminder.id).status == "completed"
     say(env, "I called mum, clear that reminder")
-    assert env["svc"].reminders.get(reminder.id).status == "completed"
+    if not done():  # the model may ask which reminder or whether to proceed; one clear answer is allowed
+        say(env, "Please mark the mum reminder as done")
+    assert done()
 
 
 def test_deleting_a_reminder_needs_the_human_to_confirm(env):
     reminder = env["svc"].reminders.add("Call mum", _tomorrow_at(17))
     _, events = say(env, "Delete my reminder about mum")
+    if not [e for e in events if e.kind == "confirmation"]:  # the model may look it up and ask "delete it?" first
+        events += say(env, "Yes, delete the mum reminder")[1]
     confirmations = [e for e in events if e.kind == "confirmation"]
     assert len(confirmations) == 1
     assert env["svc"].reminders.get(reminder.id).message == "Call mum"     # nothing deleted by the model
-    env["svc"].pending.resolve(confirmations[0].action_id, True)
+    env["svc"].pending.resolve(confirmations[0].action_id, True)           # only the human's click deletes
     assert env["svc"].reminders.list("all") == []

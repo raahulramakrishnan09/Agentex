@@ -58,3 +58,10 @@ def test_answer_only_rule_is_part_of_the_template_and_can_be_omitted():
     with_rule, without = get_system_prompt(NOW), get_system_prompt(NOW, answer_only=False)
     assert "final answer only" in with_rule and "final answer only" not in without
     assert "Rules:\n- Be concise" in without                      # the other rules are untouched
+
+
+
+def test_tool_rules_tell_the_model_to_continue_a_multi_step_request():
+    # Live finding: "state the result" after every tool made the model stop after looking a reminder up.
+    prompt = get_system_prompt(NOW, tool_hints=["x: y"])
+    assert "call the next tool now" in prompt and "state the result in one clear sentence" in prompt
