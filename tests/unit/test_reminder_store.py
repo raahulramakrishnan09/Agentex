@@ -78,3 +78,13 @@ def test_find_update_delete(store):
         store.get(call.id)
     with pytest.raises(NotFoundError):
         store.delete(call.id)
+
+
+
+def test_references_with_filler_words_still_match(store):
+    call = store.add("Call mum", "2026-12-01T17:00")
+    store.add("Dentist appointment", "2026-12-02T09:00")
+    for ref in ("the mum reminder", "my reminder about mum", "that mum reminder", "mum", "Mum Reminder"):
+        assert store.find(ref).id == call.id, ref
+    with pytest.raises(NotFoundError):
+        store.find("my reminder")

@@ -65,3 +65,10 @@ def test_tool_rules_tell_the_model_to_continue_a_multi_step_request():
     # Live finding: "state the result" after every tool made the model stop after looking a reminder up.
     prompt = get_system_prompt(NOW, tool_hints=["x: y"])
     assert "call the next tool now" in prompt and "state the result in one clear sentence" in prompt
+
+    
+
+def test_tool_rules_forbid_claiming_an_action_without_calling_the_tool():
+    # Live finding: the model wrote "I have deleted your reminder" without any tool call.
+    prompt = get_system_prompt(NOW, tool_hints=["x: y"])
+    assert "unless you call the tool for it in that same message" in prompt

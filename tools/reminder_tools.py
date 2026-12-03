@@ -13,8 +13,9 @@ from utils.date_parser import ensure_future, format_iso, parse_when
 
 REMINDER_HINT = (
     "reminders: create_reminder, list_reminders, complete_reminder, update_reminder, delete_reminder. You cannot see the "
-    "user's reminders yourself: never state or guess them, call list_reminders. When the user names a reminder, even "
-    "with only a few words ('the mum reminder'), call the tool at once with those words. Pass the date and time as the "
+    "user's reminders yourself: to tell the user which reminders exist (for example for 'What reminders do I have?'), call "
+    "list_reminders and never invent any. To complete, change or delete a reminder, call that tool directly with the key "
+    "words from the user's message ('mum' for 'my reminder about mum'); no lookup is needed. Pass the date and time as the "
     "user said them ('tomorrow at 5pm', 'in 2 hours'); ask for the time only if the user gave none."
 )
 

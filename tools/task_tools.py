@@ -15,10 +15,11 @@ STATUSES = ("pending", "completed", "all")
 _CLEAR = {"none", "no", "remove", "clear"}
 
 TASK_HINT = (
-     "tasks: create_task, list_tasks, complete_task, update_task, delete_task. You cannot see the user's tasks yourself: "
-     "never state or guess what they contain, call list_tasks. When the user names a task, even with only a few words "
-     "('the milk task'), call the tool at once with those words; do not ask for more details first, because the tool "
-    "reports when nothing matches or several match. Pass due dates as the user said them ('tomorrow', 'next monday')."
+    "tasks: create_task, list_tasks, complete_task, update_task, delete_task. You cannot see the user's tasks yourself: "
+    "to tell the user which tasks exist (for example for 'What tasks do I have?'), call list_tasks and never invent any. "
+    "To complete, change or delete a task, call that tool directly with the key words from the user's message ('milk' for "
+    "'the milk task'); no lookup is needed, and do not ask for more details first, because the tool reports when nothing "
+    "matches or several match. Pass due dates as the user said them ('tomorrow', 'next monday')."
 )
 
 

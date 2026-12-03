@@ -169,3 +169,16 @@ def test_system_prompt_describes_the_tools_and_no_longer_promises_reminders_late
     assert "tasks:" in system and "reminders:" in system and "calculator:" in system
     assert "coming soon" not in system and "personal notes" in system
     assert [t["function"]["name"] for t in llm.bound][:2] == ["calculator", "create_task"] and len(llm.bound) == 11
+
+
+
+
+def test_a_reference_copied_verbatim_from_the_users_words_still_works(env):
+    # Live finding: the model sent task="the milk task" and reminder="the mum reminder".
+    env["svc"].tasks.add("Buy milk")
+    chat(env, [tool_reply("complete_task", {"task": "the milk task"}), text_reply("Done.")], "mark the milk task as done")
+    assert env["svc"].tasks.get(1).status == "completed"
+
+    env["svc"].reminders.add("Call mum", "2026-12-01T17:00")
+    _, _, events = chat(env, [tool_reply("delete_reminder", {"reminder": "my reminder about mum"}), text_reply("Please confirm.")], "delete my reminder about mum")
+    assert [e.kind for e in events][-1] == "confirmation" and env["svc"].reminders.get(1).status == "pending"

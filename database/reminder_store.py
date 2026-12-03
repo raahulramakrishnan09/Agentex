@@ -12,7 +12,7 @@ from datetime import datetime
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
-from database.store_utils import NotFoundError, StoreError, db_errors, pick_one
+from database.store_utils import NotFoundError, StoreError, db_errors, match_candidates, pick_one
 
 MESSAGE_MAX = 300
 _COLUMNS = "id, message, remind_at, status, created_at, completed_at"
@@ -91,13 +91,10 @@ class ReminderStore:
             return reminder
         with db_errors("search reminders"), self._engine.connect() as conn:
             rows = conn.execute(
-                text(
-                    "SELECT id, message FROM reminders WHERE (:status IS NULL OR status = :status) "
-                    "AND instr(lower(message), lower(:q)) > 0 ORDER BY id"
-                ),
-                {"status": status, "q": ref},
+                text("SELECT id, message FROM reminders WHERE (:status IS NULL OR status = :status) ORDER BY id"),
+                {"status": status},
             ).all()
-        return self.get(pick_one(rows, ref, "reminder"))
+        return self.get(pick_one(match_candidates(rows, ref), ref, "reminder"))
 
     def complete(self, reminder_id: int) -> Reminder:
         with db_errors("complete reminder"), self._engine.begin() as conn:

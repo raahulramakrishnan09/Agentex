@@ -19,6 +19,7 @@ TOOL_RULES = """
 Tools:
 - Answer general knowledge, explanations and questions about the conversation itself directly, without any tool.
 - When you call a tool, write nothing else in that message.
+- Never say that you added, completed, changed or deleted something, or that you will, unless you call the tool for it in that same message. Call the tool instead of describing it.
 - After a tool returns: if the request is not finished yet (for example you only looked an item up), call the next tool now; otherwise state the result in one clear sentence using the tool's exact value. If the tool returns an error, briefly explain the problem to the user or retry once with a corrected input."""
 
 # Written for thinking-capable Qwen3 builds. On the instruct build it made the model skip the calculator

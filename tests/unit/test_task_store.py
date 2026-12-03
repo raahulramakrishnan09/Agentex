@@ -157,3 +157,28 @@ def test_sql_injection_attempts_are_stored_as_plain_text(store):
     nasty = "x'); DROP TABLE tasks; --"
     store.add(nasty)
     assert store.list("all")[0].title == nasty
+
+
+
+
+def test_references_with_filler_words_still_match(store):
+    # Live finding: the model passed "the milk task" verbatim, which matched nothing.
+    milk = store.add("Buy milk")
+    store.add("Pay rent")
+    for ref in ("the milk task", "my milk task", "that milk task", "milk", "the task about milk", "Milk Task"):
+        assert store.find(ref).id == milk.id, ref
+
+
+def test_filler_only_references_match_nothing(store):
+    store.add("Buy milk")
+    for ref in ("the task", "that", "my"):
+        with pytest.raises(NotFoundError):
+            store.find(ref)
+
+
+def test_key_words_may_be_in_any_order_and_still_need_to_be_unique(store):
+    store.add("Buy oat milk")
+    store.add("Buy cow milk")
+    assert store.find("milk oat").title == "Buy oat milk"
+    with pytest.raises(AmbiguousReferenceError):
+        store.find("the milk task")
