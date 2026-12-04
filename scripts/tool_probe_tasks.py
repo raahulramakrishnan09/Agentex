@@ -50,6 +50,7 @@ LIST_FIRST_OK = {
     "complete_reminder": "list_reminders", "update_reminder": "list_reminders", "delete_reminder": "list_reminders",
 }
 
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--repeat", type=int, default=1)

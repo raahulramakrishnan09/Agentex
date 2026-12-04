@@ -1,5 +1,6 @@
 """Shared helpers for the task, reminder and pending-action stores."""
 from __future__ import annotations
+
 import re
 from contextlib import contextmanager
 from typing import Iterator, Sequence

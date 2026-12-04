@@ -159,8 +159,6 @@ def test_sql_injection_attempts_are_stored_as_plain_text(store):
     assert store.list("all")[0].title == nasty
 
 
-
-
 def test_references_with_filler_words_still_match(store):
     # Live finding: the model passed "the milk task" verbatim, which matched nothing.
     milk = store.add("Buy milk")

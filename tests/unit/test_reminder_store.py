@@ -80,7 +80,6 @@ def test_find_update_delete(store):
         store.delete(call.id)
 
 
-
 def test_references_with_filler_words_still_match(store):
     call = store.add("Call mum", "2026-12-01T17:00")
     store.add("Dentist appointment", "2026-12-02T09:00")

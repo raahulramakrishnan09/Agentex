@@ -88,7 +88,6 @@ def test_the_calculator_still_works_with_eleven_tools(env):
     assert "calculator" in tools_used(events) and "1275" in reply.replace(",", "")
 
 
-
 def _tomorrow_at(hour: int) -> str:
     return (datetime.now() + timedelta(days=1)).strftime("%Y-%m-%d") + f"T{hour:02d}:00"
 
@@ -97,6 +96,7 @@ def test_moving_a_reminder(env):
     reminder = env["svc"].reminders.add("Call mum", _tomorrow_at(17))
     say(env, "Move my mum reminder to 6pm tomorrow")          # may look the reminder up first, then change it
     assert env["svc"].reminders.get(reminder.id).remind_at == _tomorrow_at(18)
+
 
 def test_clearing_a_reminder(env):
     reminder = env["svc"].reminders.add("Call mum", _tomorrow_at(17))

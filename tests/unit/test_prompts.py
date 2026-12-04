@@ -1,6 +1,5 @@
 from datetime import datetime
 
-from agent.prompts import get_system_prompt
 from agent.prompts import ANSWER_ONLY_RULE, SYSTEM_PROMPT_TEMPLATE, get_system_prompt
 
 NOW = datetime(2026, 11, 23, 9, 0)
@@ -44,7 +43,6 @@ def test_no_think_switch_stays_last_with_tools():
     assert get_system_prompt(NOW, no_think=True, tool_hints=["x: y"]).endswith("/no_think")
 
 
-
 def test_calculator_guidance_is_mandatory_not_optional():
     from tools import default_registry
 
@@ -60,13 +58,11 @@ def test_answer_only_rule_is_part_of_the_template_and_can_be_omitted():
     assert "Rules:\n- Be concise" in without                      # the other rules are untouched
 
 
-
 def test_tool_rules_tell_the_model_to_continue_a_multi_step_request():
     # Live finding: "state the result" after every tool made the model stop after looking a reminder up.
     prompt = get_system_prompt(NOW, tool_hints=["x: y"])
     assert "call the next tool now" in prompt and "state the result in one clear sentence" in prompt
 
-    
 
 def test_tool_rules_forbid_claiming_an_action_without_calling_the_tool():
     # Live finding: the model wrote "I have deleted your reminder" without any tool call.
