@@ -1,0 +1,243 @@
+{
+ "label": "phase3-11tools",
+ "dry_run": false,
+ "warmup_s": 97.4836494000001,
+ "settings": {
+  "ollama_model": "qwen3:4b-instruct-2507-q4_K_M",
+  "ollama_think": false,
+  "ollama_num_ctx": 4096,
+  "ollama_num_predict": 0,
+  "ollama_num_thread": 0,
+  "max_history_messages": 20,
+  "history_trim_block": 6,
+  "max_history_chars": 6000,
+  "agent_warmup": true,
+  "agent_direct_tool_answer": true,
+  "agent_max_iterations": 5
+ },
+ "rows": [
+  {
+   "kind": "direct",
+   "prompt": "Who is Cristiano Ronaldo?",
+   "llm_calls": 1,
+   "tool_runs": 0,
+   "model_s": 20.703628499999922,
+   "tool_s": 0.0,
+   "overhead_s": 0.04594090000000506,
+   "total_s": 20.749569399999928,
+   "wall_s": 20.75239109999984,
+   "prompt_tokens": 1902,
+   "output_tokens": 73,
+   "load_s": 0.0311294,
+   "done_reasons": [
+    "stop"
+   ],
+   "thinking_chars": 0,
+   "reply_chars": 347,
+   "reasoning_chars": 0
+  },
+  {
+   "kind": "direct (long answer)",
+   "prompt": "Explain what an AI agent is",
+   "llm_calls": 1,
+   "tool_runs": 0,
+   "model_s": 18.60121190000018,
+   "tool_s": 0.0,
+   "overhead_s": 0.018963499999699707,
+   "total_s": 18.62017539999988,
+   "wall_s": 18.62308699999994,
+   "prompt_tokens": 1904,
+   "output_tokens": 68,
+   "load_s": 0.0225981,
+   "done_reasons": [
+    "stop"
+   ],
+   "thinking_chars": 0,
+   "reply_chars": 378,
+   "reasoning_chars": 0
+  },
+  {
+   "kind": "calculator",
+   "prompt": "Calculate 15% of 8500",
+   "llm_calls": 1,
+   "tool_runs": 1,
+   "model_s": 9.0499377000001,
+   "tool_s": 0.003710799999680603,
+   "overhead_s": 0.024602299999969546,
+   "total_s": 9.07825079999975,
+   "wall_s": 9.080808499999875,
+   "prompt_tokens": 1908,
+   "output_tokens": 27,
+   "load_s": 0.0173547,
+   "done_reasons": [
+    "stop"
+   ],
+   "thinking_chars": 0,
+   "reply_chars": 17,
+   "reasoning_chars": 0
+  },
+  {
+   "kind": "calculator",
+   "prompt": "What is 1250 + 3750?",
+   "llm_calls": 1,
+   "tool_runs": 1,
+   "model_s": 10.735636500000055,
+   "tool_s": 0.00020950000043740147,
+   "overhead_s": 0.0313532999994095,
+   "total_s": 10.767199299999902,
+   "wall_s": 10.771382099999755,
+   "prompt_tokens": 1911,
+   "output_tokens": 28,
+   "load_s": 0.0188234,
+   "done_reasons": [
+    "stop"
+   ],
+   "thinking_chars": 0,
+   "reply_chars": 18,
+   "reasoning_chars": 0
+  },
+  {
+   "kind": "multi-step",
+   "prompt": "Calculate 20% of 5000 and add 750",
+   "llm_calls": 1,
+   "tool_runs": 1,
+   "model_s": 12.896676699999716,
+   "tool_s": 0.0002957000001515553,
+   "overhead_s": 0.029183600000123988,
+   "total_s": 12.926155999999992,
+   "wall_s": 12.929316299999755,
+   "prompt_tokens": 1914,
+   "output_tokens": 32,
+   "load_s": 0.0292777,
+   "done_reasons": [
+    "stop"
+   ],
+   "thinking_chars": 0,
+   "reply_chars": 23,
+   "reasoning_chars": 0
+  },
+  {
+   "kind": "follow-up",
+   "prompt": "Who is Cristiano Ronaldo?",
+   "llm_calls": 1,
+   "tool_runs": 0,
+   "model_s": 18.075625400000263,
+   "tool_s": 0.0,
+   "overhead_s": 0.012485199999446195,
+   "total_s": 18.08811059999971,
+   "wall_s": 18.08950539999978,
+   "prompt_tokens": 1902,
+   "output_tokens": 70,
+   "load_s": 0.0265436,
+   "done_reasons": [
+    "stop"
+   ],
+   "thinking_chars": 0,
+   "reply_chars": 349,
+   "reasoning_chars": 0
+  },
+  {
+   "kind": "follow-up",
+   "prompt": "Which team does he currently play for?",
+   "llm_calls": 1,
+   "tool_runs": 0,
+   "model_s": 9.789244699999927,
+   "tool_s": 0.0,
+   "overhead_s": 0.020273600000109582,
+   "total_s": 9.809518300000036,
+   "wall_s": 9.811061899999913,
+   "prompt_tokens": 1989,
+   "output_tokens": 30,
+   "load_s": 0.0589637,
+   "done_reasons": [
+    "stop"
+   ],
+   "thinking_chars": 0,
+   "reply_chars": 134,
+   "reasoning_chars": 0
+  },
+  {
+   "kind": "follow-up",
+   "prompt": "What was my previous question?",
+   "llm_calls": 1,
+   "tool_runs": 0,
+   "model_s": 5.525900600000114,
+   "tool_s": 0.0,
+   "overhead_s": 0.012236999999913678,
+   "total_s": 5.538137600000027,
+   "wall_s": 5.540202000000136,
+   "prompt_tokens": 2034,
+   "output_tokens": 14,
+   "load_s": 0.0168227,
+   "done_reasons": [
+    "stop"
+   ],
+   "thinking_chars": 0,
+   "reply_chars": 82,
+   "reasoning_chars": 0
+  },
+  {
+   "kind": "task: create",
+   "prompt": "Add a task to buy milk tomorrow",
+   "llm_calls": 2,
+   "tool_runs": 1,
+   "model_s": 20.046264900000097,
+   "tool_s": 0.00738420000016049,
+   "overhead_s": 0.02262479999990319,
+   "total_s": 20.07627390000016,
+   "wall_s": 20.081535299999814,
+   "prompt_tokens": 3869,
+   "output_tokens": 52,
+   "load_s": 0.047725100000000006,
+   "done_reasons": [
+    "stop",
+    "stop"
+   ],
+   "thinking_chars": 0,
+   "reply_chars": 57,
+   "reasoning_chars": 0
+  },
+  {
+   "kind": "task: list",
+   "prompt": "What tasks do I have?",
+   "llm_calls": 2,
+   "tool_runs": 1,
+   "model_s": 30.85952499999985,
+   "tool_s": 0.003012399999988702,
+   "overhead_s": 0.02832929999976841,
+   "total_s": 30.890866699999606,
+   "wall_s": 30.894914699999845,
+   "prompt_tokens": 3890,
+   "output_tokens": 72,
+   "load_s": 0.0368121,
+   "done_reasons": [
+    "stop",
+    "stop"
+   ],
+   "thinking_chars": 0,
+   "reply_chars": 55,
+   "reasoning_chars": 0
+  },
+  {
+   "kind": "reminder: create",
+   "prompt": "Remind me to call mum tomorrow at 5pm",
+   "llm_calls": 2,
+   "tool_runs": 1,
+   "model_s": 19.179493099999945,
+   "tool_s": 0.0044474999999692955,
+   "overhead_s": 0.03360840000004828,
+   "total_s": 19.217548999999963,
+   "wall_s": 19.219956899999943,
+   "prompt_tokens": 3887,
+   "output_tokens": 48,
+   "load_s": 0.0524645,
+   "done_reasons": [
+    "stop",
+    "stop"
+   ],
+   "thinking_chars": 0,
+   "reply_chars": 48,
+   "reasoning_chars": 0
+  }
+ ]
+}

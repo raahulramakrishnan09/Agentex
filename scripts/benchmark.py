@@ -34,6 +34,9 @@ GROUPS = [
     ("calculator", ["What is 1250 + 3750?"]),
     ("multi-step", ["Calculate 20% of 5000 and add 750"]),
     ("follow-up", ["Who is Cristiano Ronaldo?", "Which team does he currently play for?", "What was my previous question?"]),
+    ("task: create", ["Add a task to buy milk tomorrow"]),
+    ("task: list", ["What tasks do I have?"]),
+    ("reminder: create", ["Remind me to call mum tomorrow at 5pm"]),    
 ]
 SETTING_KEYS = (
     "ollama_model", "ollama_think", "ollama_num_ctx", "ollama_num_predict", "ollama_num_thread",
@@ -49,11 +52,13 @@ def build_services(dry_run: bool):
         return memory, Assistant(memory, llm=_DryRunLLM()), None
     from database.db import create_db_engine, init_db
     from memory.conversation_memory import ConversationMemory
+    from tools.services import build_services as build_tool_services    
 
     tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)  # Windows keeps SQLite files locked
     engine = create_db_engine(Path(tmp.name) / "benchmark.db")
     init_db(engine)
     memory = ConversationMemory(engine)
+    registry = build_tool_services(engine).registry  # all 11 tools, exactly as the app uses them
 
     def cleanup() -> None:
         engine.dispose()  # release the database file before deleting it
@@ -62,7 +67,7 @@ def build_services(dry_run: bool):
         except OSError:
             pass  # a leftover temp file must never cost a 20-minute benchmark its results
 
-    return memory, Assistant(memory), cleanup
+    return memory, Assistant(memory, registry=registry), cleanup
 
 
 class _DryRunLLM:
